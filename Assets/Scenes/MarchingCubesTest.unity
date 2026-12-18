@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 206111019}
   - component: {fileID: 206111018}
   - component: {fileID: 206111017}
+  - component: {fileID: 206111022}
   m_Layer: 0
   m_Name: Benchmark
   m_TagString: Untagged
@@ -153,10 +154,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   scenario: 0
   runOnStart: 1
-  stages: 
-  sizes: 20000000
-  warmup: 2
-  samples: 10
+  stages: 010000000300000006000000090000000a000000
+  sizes: 20000000400000008000000000010000
+  warmup: 5
+  samples: 30
   repetitions: 1
   shortLargeRuns: 1
   maxSecondsPerCase: 120
@@ -179,8 +180,8 @@ MonoBehaviour:
   chunkSize: 32
   maxIndices: 12000000
   settings:
-    shape: 1
-    size: 16
+    shape: 0
+    size: 8
     threshold: 0
     frequency: 0.26
     amplitude: 1.4
@@ -288,6 +289,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1747185490}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &206111022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206111016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09b4b6ee12755a34180bffe88de12d79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &804046875
 GameObject:
   m_ObjectHideFlags: 0
