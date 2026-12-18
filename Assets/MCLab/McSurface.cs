@@ -10,6 +10,7 @@ namespace McLab
         S01Baseline=1,
         S03Reuse=3,
         S04Projected=4,
+        S05Flat=5,
     }
 
     internal sealed class Session : IDisposable
@@ -23,6 +24,8 @@ namespace McLab
         readonly Mesh previous;
         readonly Managed managed=new Managed();
         readonly ProjectedField projected=new ProjectedField();
+        readonly NativeMesher native=new NativeMesher();
+        Mesh mesh;
         bool dirty=true,first=true;
         int lastVertices,lastIndices;
         float last;
@@ -37,6 +40,11 @@ namespace McLab
             try
             {
                 target.sharedMesh=null;
+                if(stage>=5)
+                {
+                    native.Init(stage==10?block:cells,stage>=9,colors);
+                    if(stage!=10) mesh=Output.Create(root);
+                }
             }
             catch {Dispose();throw;}
         }
@@ -73,6 +81,8 @@ namespace McLab
             if(!dirty && !force) return new Sample {vertices=lastVertices,indices=lastIndices};
             long t=Clock.GetTimestamp();
             Sample result;
+            if(stage>=5) result=native.Build(Field,0,Field.N,Iso,mesh,stage,limit);
+            else
                 result=managed.Build(Field,target,Iso,palette,stage>=3,limit);
             first=dirty=false;last=Iso;
             lastVertices=result.vertices;lastIndices=result.indices;
@@ -84,6 +94,7 @@ namespace McLab
             if(target) target.sharedMesh=previous;
             managed.Dispose();
             projected.Dispose();
+            native.Dispose();Output.Release(mesh);
             Field.Dispose();
         }
     }
