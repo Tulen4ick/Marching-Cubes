@@ -45,7 +45,8 @@ namespace McLab
             }
             var job=new DensityJob {W=w,Step=f.Step,S=s,Maps=maps,Heights=height,
                 Powers=power,Count=count,Values=f.Data};
-            if(stage==6) job.Run(f.Length);
+            if(stage>=7) job.Schedule(f.Length,256).Complete();
+            else if(stage==6) job.Run(f.Length);
             else for(int z=0;z<w;z++) for(int y=0;y<w;y++) for(int x=0;x<w;x++)
                 f.Put(x,y,z,job.At(x,y,z));
         }

@@ -61,7 +61,8 @@ namespace McLab
         static void Dispatch<TJob>(TJob job,int length,int batch,int stage,ref JobHandle chain)
             where TJob:struct,IJobParallelFor
         {
-            if(stage==6) job.Run(length);
+            if(stage>=7) chain=job.Schedule(length,batch,chain);
+            else if(stage==6) job.Run(length);
             else for(int i=0;i<length;i++) job.Execute(i);
         }
         static void Finish(ref JobHandle chain,ref Sample s)
@@ -86,7 +87,8 @@ namespace McLab
                 Dispatch(new CountBlocks{Nodes=r.Nodes,Shared=shared,Masks=masks,Edges=edges,Lengths=lengths,
                     Offsets=offsets,EdgeOffsets=edgeOffsets,Blocks=blocks},count,2,stage,ref chain);
                 var scan=new Scan{Count=count,Blocks=blocks};
-                if(stage==6) scan.Run();
+                if(stage>=7) {chain=scan.Schedule(chain); Finish(ref chain,ref s);}
+                else if(stage==6) scan.Run();
                 else scan.Execute();
 
                 int3 totals=blocks[count];
@@ -105,6 +107,7 @@ namespace McLab
                     emit.Vertices=vertices; emit.Indices=indices;
                 }
                 Dispatch(emit,r.Nodes,128,stage,ref chain);
+                if(stage>=7) Finish(ref chain,ref s);
                 s.algorithm=Sample.Since(t); t=Clock.GetTimestamp();
                 var bounds=new Bounds((float3)f.Point(start.x,start.y,start.z)+n*f.Step*.5f,
                     Vector3.one*(n*f.Step+1e-4f));

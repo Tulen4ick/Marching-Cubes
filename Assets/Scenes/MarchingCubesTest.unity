@@ -173,7 +173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77be4ba5310107f4bb5794665c35d34a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  stage: 5
+  stage: 7
   generate: 0
   cells: 32
   chunkSize: 32

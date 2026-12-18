@@ -12,6 +12,7 @@ namespace McLab
         S04Projected=4,
         S05Flat=5,
         S06Burst=6,
+        S07Parallel=7,
     }
 
     internal sealed class Session : IDisposable
@@ -165,3 +166,4 @@ namespace McLab
         public void Invalidate(){reset=true;}
     }
 }
+
