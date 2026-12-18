@@ -45,7 +45,8 @@ namespace McLab
             }
             var job=new DensityJob {W=w,Step=f.Step,S=s,Maps=maps,Heights=height,
                 Powers=power,Count=count,Values=f.Data};
-            for(int z=0;z<w;z++) for(int y=0;y<w;y++) for(int x=0;x<w;x++)
+            if(stage==6) job.Run(f.Length);
+            else for(int z=0;z<w;z++) for(int y=0;y<w;y++) for(int x=0;x<w;x++)
                 f.Put(x,y,z,job.At(x,y,z));
         }
         public void Dispose()
@@ -56,6 +57,7 @@ namespace McLab
         }
     }
 
+    [BurstCompile(FloatMode=FloatMode.Strict)]
     internal struct DensityJob : IJobParallelFor
     {
         public Settings S;

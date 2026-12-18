@@ -11,6 +11,7 @@ namespace McLab
         S03Reuse=3,
         S04Projected=4,
         S05Flat=5,
+        S06Burst=6,
     }
 
     internal sealed class Session : IDisposable

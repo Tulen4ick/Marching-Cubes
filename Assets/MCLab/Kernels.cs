@@ -24,6 +24,8 @@ namespace McLab
     [StructLayout(LayoutKind.Sequential)]
     internal struct Vertex { public float3 Position,Normal; public float4 Color; }
 
+    // 06. Strict math keeps the density comparisons and winding reproducible.
+    [BurstCompile(FloatMode=FloatMode.Strict)]
     internal struct Classify : IJobParallelFor
     {
         public Region R;
@@ -52,6 +54,7 @@ namespace McLab
     }
 
     // 07. Exclusive offsets within one block, then an exclusive scan of block totals.
+    [BurstCompile]
     internal struct CountBlocks : IJobParallelFor
     {
         public int Nodes,Shared;
@@ -73,6 +76,7 @@ namespace McLab
         }
     }
 
+    [BurstCompile]
     internal struct Scan : IJob
     {
         public int Count;
@@ -90,6 +94,7 @@ namespace McLab
         }
     }
 
+    [BurstCompile(FloatMode=FloatMode.Strict)]
     internal struct Emit : IJobParallelFor
     {
         public Region R;
