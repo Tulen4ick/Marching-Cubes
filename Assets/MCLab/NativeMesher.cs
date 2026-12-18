@@ -80,6 +80,8 @@ namespace McLab
             int count=(r.Nodes+Region.Block-1)/Region.Block;
             Sample s=new Sample{cells=n*n*n,rebuilt=1};
             JobHandle chain=default;
+            Mesh.MeshDataArray data=default;
+            bool owns=false;
             try
             {
                 Dispatch(new Classify{R=r,D=f.Data,Shared=shared,Masks=masks,Edges=edges},
@@ -102,6 +104,17 @@ namespace McLab
                 var emit=new Emit{R=r,D=f.Data,Shared=shared,Masks=masks,Edges=edges,
                     Lengths=lengths,Triangles=triangles,Offsets=offsets,EdgeOffsets=edgeOffsets,
                     Blocks=blocks,Palette=palette,Lower=lower};
+                // 08. Write directly to both MeshData streams once counts are known.
+                if(stage>=8)
+                {
+                    data=Mesh.AllocateWritableMeshData(1); owns=true;
+                    Mesh.MeshData view=data[0];
+                    view.SetVertexBufferParams(s.vertices,layout);
+                    view.SetIndexBufferParams(s.indices,IndexFormat.UInt32);
+                    emit.Vertices=view.GetVertexData<Vertex>();
+                    emit.Indices=view.GetIndexData<int>();
+                }
+                else
                 {
                     Ensure(ref vertices,s.vertices); Ensure(ref indices,s.indices);
                     emit.Vertices=vertices; emit.Indices=indices;
@@ -113,6 +126,14 @@ namespace McLab
                     Vector3.one*(n*f.Step+1e-4f));
                 var sub=new SubMeshDescriptor(0,s.indices){bounds=bounds,vertexCount=s.vertices};
                 const MeshUpdateFlags flags=MeshUpdateFlags.DontRecalculateBounds;
+                if(stage>=8)
+                {
+                    Mesh.MeshData view=data[0];
+                    view.subMeshCount=1;
+                    view.SetSubMesh(0,sub,flags);
+                    Mesh.ApplyAndDisposeWritableMeshData(data,mesh,flags); owns=false;
+                }
+                else
                 {
                     mesh.SetVertexBufferParams(s.vertices,layout);
                     mesh.SetIndexBufferParams(s.indices,IndexFormat.UInt32);
@@ -127,6 +148,7 @@ namespace McLab
             finally
             {
                 chain.Complete();
+                if(owns) data.Dispose();
             }
         }
         public void Dispose()
