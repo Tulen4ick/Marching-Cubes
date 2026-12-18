@@ -14,6 +14,7 @@ namespace McLab
         S06Burst=6,
         S07Parallel=7,
         S08MeshData=8,
+        S09Indexed=9,
     }
 
     internal sealed class Session : IDisposable
@@ -167,3 +168,4 @@ namespace McLab
         public void Invalidate(){reset=true;}
     }
 }
+

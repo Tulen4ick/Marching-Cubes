@@ -50,6 +50,14 @@ namespace McLab
                 if(D[k+h+1]<t) m|=128;
             }
             Masks[i]=(byte)m;
+            if(Shared==0) return;
+            // 09. Each crossing is owned by the lower endpoint, including boundary edges.
+            bool a=D[k]<t;
+            int e=0;
+            if(q.x<n && a!=(D[k+1]<t)) e|=1;
+            if(q.y<n && a!=(D[k+w]<t)) e|=2;
+            if(q.z<n && a!=(D[k+h]<t)) e|=4;
+            Edges[i]=(byte)e;
         }
     }
 
@@ -71,6 +79,9 @@ namespace McLab
                 Offsets[i]=s.x;
                 s.x+=count;
                 if(count>0) s.z++;
+                if(Shared==0) continue;
+                EdgeOffsets[i]=s.y;
+                s.y+=math.countbits((uint)Edges[i]);
             }
             Blocks[b]=s;
         }
@@ -111,6 +122,18 @@ namespace McLab
         [WriteOnly,NativeDisableParallelForRestriction,NativeDisableContainerSafetyRestriction]
         public NativeArray<int> Indices;
 
+        float3 Gradient(int3 p)
+        {
+            int k=R.Index(p);
+            float3 g=0;
+            for(int a=0;a<3;a++)
+            {
+                int h=R.Stride(a);
+                int l=p[a]>0 ? h : 0, r=p[a]+1<R.W ? h : 0;
+                g[a]=(D[k+r]-D[k-l])*(l==0||r==0 ? 1f : .5f);
+            }
+            return g;
+        }
         Vertex Make(int3 p,int axis)
         {
             int k=R.Index(p);
@@ -121,6 +144,8 @@ namespace McLab
             float y=math.saturate(pos.y/R.Size+.5f)*(Palette.Length-1);
             int a=math.min(Palette.Length-2,(int)y);
             float3 normal=0;
+            if(Shared!=0)
+                normal=math.normalizesafe(math.lerp(Gradient(p),Gradient(p+dir),t));
             return new Vertex {Position=pos,Normal=normal,Color=math.lerp(Palette[a],Palette[a+1],y-a)};
         }
         Vertex Flat(int3 p,int edge)
@@ -131,10 +156,24 @@ namespace McLab
         public void Execute(int i)
         {
             int mask=Masks[i], len=Lengths[mask];
-            if(len==0) return;
+            int e=Shared==0 ? 0 : Edges[i];
+            if(len==0 && e==0) return;
             int3 q=R.Local(i),p=q+R.Start;
             int3 start=Blocks[i/Region.Block];
             int dst=start.x+Offsets[i],row=mask*16;
+            if(Shared!=0)
+            {
+                int v=start.y+EdgeOffsets[i];
+                for(int a=0;a<3;a++) if((e&(1<<a))!=0) Vertices[v++]=Make(p,a);
+                for(int j=0;j<len;j++)
+                {
+                    int4 lo=Lower[Triangles[row+j]];
+                    int owner=R.Node(q+lo.xyz);
+                    int rank=math.countbits((uint)(Edges[owner]&((1<<lo.w)-1)));
+                    Indices[dst+j]=Blocks[owner/Region.Block].y+EdgeOffsets[owner]+rank;
+                }
+                return;
+            }
             for(int j=0;j<len;j+=3)
             {
                 Vertex a=Flat(p,Triangles[row+j]), b=Flat(p,Triangles[row+j+1]), c=Flat(p,Triangles[row+j+2]);

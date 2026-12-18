@@ -75,7 +75,7 @@ namespace McLab
         public Sample Build(Field f,int3 start,int n,float iso,Mesh mesh,int stage,int limit)
         {
             long t=Clock.GetTimestamp();
-            int shared=0;
+            int shared=stage>=9 ? 1 : 0;
             Region r=new Region{Start=start,W=f.W,Side=n+1,Step=f.Step,Size=f.S.size,Iso=iso};
             int count=(r.Nodes+Region.Block-1)/Region.Block;
             Sample s=new Sample{cells=n*n*n,rebuilt=1};
