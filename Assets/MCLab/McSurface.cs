@@ -9,6 +9,7 @@ namespace McLab
     {
         S01Baseline=1,
         S03Reuse=3,
+        S04Projected=4,
     }
 
     internal sealed class Session : IDisposable
@@ -21,6 +22,7 @@ namespace McLab
         readonly MeshFilter target;
         readonly Mesh previous;
         readonly Managed managed=new Managed();
+        readonly ProjectedField projected=new ProjectedField();
         bool dirty=true,first=true;
         int lastVertices,lastIndices;
         float last;
@@ -40,6 +42,8 @@ namespace McLab
         }
         public void Fill(bool reference)
         {
+            if(stage>=4 && !reference) projected.Fill(Field,stage);
+            else
                 Field.ReferenceFill(stage==1 && !reference);
             Mark(0,new int3(Field.N));
         }
@@ -79,6 +83,7 @@ namespace McLab
         {
             if(target) target.sharedMesh=previous;
             managed.Dispose();
+            projected.Dispose();
             Field.Dispose();
         }
     }
