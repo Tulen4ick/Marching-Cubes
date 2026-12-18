@@ -15,6 +15,7 @@ namespace McLab
         S07Parallel=7,
         S08MeshData=8,
         S09Indexed=9,
+        S10Chunks=10,
     }
 
     internal sealed class Session : IDisposable
@@ -30,6 +31,7 @@ namespace McLab
         readonly ProjectedField projected=new ProjectedField();
         readonly NativeMesher native=new NativeMesher();
         Mesh mesh;
+        readonly Chunks chunks;
         bool dirty=true,first=true;
         int lastVertices,lastIndices;
         float last;
@@ -49,6 +51,7 @@ namespace McLab
                     native.Init(stage==10?block:cells,stage>=9,colors);
                     if(stage!=10) mesh=Output.Create(root);
                 }
+                if(stage==10) chunks=new Chunks(root,cells,block);
             }
             catch {Dispose();throw;}
         }
@@ -62,6 +65,7 @@ namespace McLab
         public void Mark(int3 lo,int3 hi)
         {
             dirty=true;
+            chunks?.Mark(lo,hi);
         }
         // Replace a spherical set of samples. The same edit works in every version.
         public void Paint(int3 center,int radius,float value)
@@ -85,6 +89,8 @@ namespace McLab
             if(!dirty && !force) return new Sample {vertices=lastVertices,indices=lastIndices};
             long t=Clock.GetTimestamp();
             Sample result;
+            if(stage==10) result=chunks.Build(Field,native,Iso,force,limit);
+            else
             if(stage>=5) result=native.Build(Field,0,Field.N,Iso,mesh,stage,limit);
             else
                 result=managed.Build(Field,target,Iso,palette,stage>=3,limit);
@@ -99,6 +105,7 @@ namespace McLab
             managed.Dispose();
             projected.Dispose();
             native.Dispose();Output.Release(mesh);
+            chunks?.Dispose();
             Field.Dispose();
         }
     }
@@ -168,4 +175,3 @@ namespace McLab
         public void Invalidate(){reset=true;}
     }
 }
-
